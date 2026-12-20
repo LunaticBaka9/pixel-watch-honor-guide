@@ -12,7 +12,7 @@
 | 手表 | Google Pixel Watch 3，代号 sol，Wear OS | 未将多阶段记录归为同一个固件版本 |
 | 早期官方组合 | Google Pixel Watch 5.2、国行 Wear OS 2.65.11 | 设置向导在设备发现前中断 |
 | 最终接管组合 | Watch 5.2.0.1030635967 系列（PW52 v40），国行 Wear OS 2.68.201.724051215.le 系列（CN268 v29） | v40、v29 是项目修订号，同名官方版本不包含项目适配 |
-| 健康应用 | Google Health 5.14.1，官方签名；PWCN Bridge v3 | v3 有实机结果，后续 v4 仅确认升级 |
+| 健康应用 | Google Health 5.14.1，官方签名；PWCN Bridge v3 | v3 有激活与同步记录，v4 升级由使用者确认。后续关联页截图未标明 Bridge 版本 |
 | 早期虚拟手机 | Android Emulator，Google Play 系统镜像，API 35 | 首次设置有成功记录，后续稳定性测试失败 |
 | 最终旧端 | Linux / Denial，Droidloom runtime 与 image 0.1.0-67，base 0.1.0-65，GApps 4.9.20260513-65 | Android 17 / API 37，x86_64，配有 ARM64 翻译组件和项目定制的蓝牙接入层 |
 | 蓝牙控制器 | Intel AX201，宿主 Linux 使用 BlueZ | 测试需要明确控制器归属，不能由宿主与 Android 同时控制 |
