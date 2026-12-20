@@ -30,3 +30,37 @@
 | 只有睡眠没有数据 | 是否已有完整过夜佩戴记录 | 先查看表端是否生成记录，再对照手机。项目尚未验证睡眠同步 |
 
 需要求助时，提供机型、系统与应用版本、最后成功的步骤、错误码和两端现象即可。请勿公开账号、设备标识、健康数值或完整日志。
+
+## 开发者如何缩小故障范围
+
+先找到最后一个有证据支持的成功事件。比如表上已经出现配对码，通常可以暂时放下“控制器是否收到广播”，把注意力转到会话类型、两端确认和账号步骤。若 Android 的设置向导在扫描前已经退出，则应从应用版本和导航流程查起。
+
+### 只读检查手机端的版本与退出原因
+
+在电脑的 Bash 中执行。若手机、手表和模拟器同时在线，请明确选择 HONOR。以下示例使用项目所见的包名，其他版本可能不同。
+
+```bash
+adb devices -l
+read -r -p 'HONOR 的 ADB 序列号：' phone
+for pkg in com.google.android.apps.wear.companion com.google.android.wearable.app.cn com.fitbit.FitbitMobile; do
+  printf '%s\n' "$pkg"
+  adb -s "$phone" shell dumpsys package "$pkg" |
+    grep -E 'versionName=|versionCode=' | head -n 2
+done
+adb -s "$phone" logcat -d -b crash -t 200 |
+  grep -E 'Unsupported step|SecurityException|FATAL EXCEPTION' | tail -n 10
+```
+
+版本名只用于分组。同一上游版本可能对应多个项目修订。崩溃缓冲区也可能包含其他进程或上一次尝试的异常。需要在本机结合时间和进程名核对，日志为空时无法推断没有崩溃。不要公开整段系统输出。
+
+### 一次只追踪一轮操作
+
+| 记录项 | 建议写法 | 对应分析 |
+| --- | --- | --- |
+| 操作起点 | 首次设置、普通重连、旧端发起换机三选一 | [迁移状态机](transfer.md#phone-switching-状态机) |
+| 最后成功事件 | 发现手表、显示配对码、完成账号步骤、表端进入主页等 | [蓝牙与设置分层](bluetooth.md) |
+| 第一个矛盾 | 如手机已回主页，表端仍在等待 | [四个迁移故障](transfer.md#实际迁移中遇到的四个故障) |
+| 网络条件 | 表端默认网络、是否通过系统验证、观察期间是否切换 | [联网诊断](network.md) |
+| 可见结果 | 哪个页面、哪一类数据发生变化，不填实际健康值 | [同步结果](fitbit.md#哪些数据看到了更新) |
+
+如果无法确认新端已完成接管，保留旧端和现有数据。研究中出现过取消保存后仍残留迁移状态的情况，不要把清除配对作为通用排查步骤。
